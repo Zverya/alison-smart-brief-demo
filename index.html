@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Alison.Ai · SMART Brief™ — Working Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ============ Design tokens (from Figma variables) ============ */
+:root{
+  --teal:#77BDD3; --teal-light:#CDE6EE; --teal-dark:#0C7FA4;
+  --teal-soft:#EAF5F8;
+  --pink:#E37CA1; --pink-light:#F4A8C6;
+  --bg:#F6F7FA; --white:#FFFFFF;
+  --text:#5D626B; --muted:#818897; --disabled:#D8D8D8;
+  --line:#E7EAF1;
+  --radius:18px;
+  --shadow-card:0 10px 34px rgba(45,65,110,.07);
+  --shadow-soft:0 4px 14px rgba(45,65,110,.06);
+  --shadow-pink:0 12px 26px rgba(227,124,161,.42);
+  --rail:58px; --header:64px; --panel:430px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'Roboto',system-ui,sans-serif;
+  color:var(--text); background:var(--bg);
+  font-size:13px; line-height:1.5; overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,.font-head{font-family:'Montserrat',sans-serif}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea{font-family:inherit;color:var(--text)}
+::selection{background:var(--teal-light)}
+
+/* ============ App shell ============ */
+.app{display:flex;flex-direction:column;height:100vh}
+.header{
+  height:var(--header); min-height:var(--header); background:var(--white);
+  display:flex; align-items:center; gap:18px; padding:0 22px;
+  border-bottom:1px solid var(--line); z-index:30; position:relative;
+}
+.logo{display:flex;align-items:center;cursor:pointer}
+.logo img{height:22px;display:block}
+.chip{
+  display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;
+  border:1px solid var(--line);border-radius:10px;background:var(--white);
+  font-size:12px;color:var(--muted);max-width:300px;
+}
+.chip.fb .fbic{width:auto;height:24px;display:block}
+.chip .ellip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.header .spacer{flex:1}
+.daterange{font-size:12px;color:var(--muted)}
+.daterange b{color:var(--text);font-weight:500}
+
+.body{display:flex;flex:1;min-height:0}
+
+/* ============ Left rail ============ */
+.rail{width:var(--rail);min-width:var(--rail);position:relative;z-index:30;background:transparent}
+.railpanel{position:absolute;left:0;top:0;bottom:0;width:var(--rail);background:#fff;border-right:1px solid var(--line);
+  display:flex;flex-direction:column;justify-content:space-between;padding:10px 0;overflow:hidden;
+  transition:width .22s cubic-bezier(.4,0,.2,1),box-shadow .22s}
+.rail:hover .railpanel{width:220px;box-shadow:10px 0 34px rgba(40,55,90,.14)}
+.rtop{display:flex;flex-direction:column;gap:2px}
+.ritem{display:flex;align-items:center;gap:13px;height:46px;min-height:46px;padding:0 14px;cursor:pointer;white-space:nowrap}
+.ritem .ric{width:30px;min-width:30px;height:30px;display:grid;place-items:center}
+.ritem .ric img{max-width:22px;max-height:22px;object-fit:contain}
+.ritem.smart .ric img{max-width:34px;max-height:34px}
+.ritem .rlbl{font-size:14px;font-weight:500;color:#5d626b;opacity:0;transition:opacity .16s}
+.rail:hover .rlbl{opacity:1}
+.ritem:hover{background:var(--teal-soft)}
+.ritem.smart .rlbl{color:var(--teal-dark);font-weight:600}
+.rsub{display:flex;flex-direction:column;max-height:0;overflow:hidden;transition:max-height .22s ease;margin-left:57px}
+.rail:hover .rsub{max-height:130px}
+.rsub button{text-align:left;height:32px;font-size:13px;color:#818897;padding:0 6px;white-space:nowrap}
+.rsub button:hover{color:var(--teal-dark)}
+/* real Figma robot mascot */
+.robot-img{display:block;object-fit:contain}
+.ava .robot-img{width:88%;height:88%}
+.ringface .robot-img{width:42px;height:42px}
+
+.main{flex:1;min-width:0;overflow:auto;position:relative}
+
+/* ============ Manager view ============ */
+.manager{padding:30px 40px 60px;max-width:1180px}
+.mgr-title{font-size:20px;font-weight:600;color:#454b56;margin-bottom:18px}
+.mgr-title sup{color:var(--muted);font-size:11px;font-weight:500}
+.searchbar{
+  display:flex;align-items:center;gap:10px;background:var(--white);
+  border:1px solid var(--line);border-radius:12px;height:48px;padding:0 16px;max-width:560px;
+  box-shadow:var(--shadow-soft);
+}
+.searchbar input{flex:1;border:none;outline:none;background:none;font-size:14px}
+.searchbar input::placeholder{color:#b3bac7}
+.searchbar svg{width:17px;height:17px;color:#b3bac7}
+.mgr-tools{display:flex;align-items:center;gap:12px;margin:18px 0 22px}
+.sortpill{
+  display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 14px;border-radius:18px;
+  border:1px solid var(--teal);color:var(--teal-dark);font-size:12px;background:var(--white);
+}
+.sortpill b{font-weight:500;color:var(--text)}
+.sortpill svg{width:11px;height:11px}
+
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px 16px;max-width:640px}
+.card{
+  display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px;border-radius:14px;
+  cursor:pointer;transition:.16s;border:1px solid transparent;
+}
+.card:hover{background:var(--white);box-shadow:var(--shadow-soft);border-color:var(--line);transform:translateY(-2px)}
+.card .clip{position:relative;width:64px;height:78px}
+.card .lbl{font-size:13px;color:#6b7280;font-weight:500}
+.card.new{justify-content:center}
+.card.new .plus{width:74px;height:92px;border:2px dashed var(--teal);border-radius:12px;display:grid;place-items:center;color:var(--teal);background:var(--teal-soft)}
+.card.new .plus svg{width:26px;height:26px}
+.card.new .lbl{color:var(--teal-dark)}
+.card .cardthumb{position:relative;width:74px;height:92px;border-radius:12px;overflow:hidden;box-shadow:var(--shadow-soft);transition:.16s}
+.card:hover .cardthumb{box-shadow:0 10px 22px rgba(45,65,110,.22)}
+.card .cardthumb .ct-play{position:absolute;inset:0;margin:auto;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center;opacity:0;transition:.16s}
+.card:hover .cardthumb .ct-play{opacity:1}
+.card .cardthumb .ct-play svg{width:13px;height:13px;color:var(--teal-dark);margin-left:2px}
+.card .cardthumb .ct-bot{position:absolute;bottom:4px;right:4px;width:25px;height:25px;border-radius:50%;background:#fff;padding:2px;box-shadow:0 2px 6px rgba(0,0,0,.22);object-fit:contain}
+
+/* ============ Editor view ============ */
+.editor{display:none;height:100%}
+.editor.show{display:flex}
+.epanel{width:var(--panel);min-width:var(--panel);padding:26px 28px;overflow:auto}
+.brand{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.brand .ava{width:54px;height:54px;border-radius:50%;background:linear-gradient(160deg,#eef7fa,#dceef4);display:grid;place-items:center;box-shadow:inset 0 0 0 1px #d6ebf2}
+.brand .ava svg{width:40px;height:40px}
+.brand h2{font-size:18px;color:#454b56;font-weight:600}
+.brand h2 sup{font-size:10px;color:var(--muted)}
+/* ===== Preview (read-only presentation) ===== */
+.pvview{display:none;flex-direction:column;width:100%;height:100%;padding:26px 40px 40px}
+.pvview.show{display:flex}
+.pv-top{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:940px;margin:0 auto 20px}
+.pv-top .brand{margin-bottom:0}
+.pv-actions{display:flex;gap:10px}
+.pv-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:30px;border:1.5px solid var(--teal);color:var(--teal);font-size:12.5px;background:#fff;transition:.13s}
+.pv-btn:hover{background:var(--teal-soft)}
+.pv-btn svg{width:14px;height:14px}
+.pv-card{width:100%;max-width:940px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;overflow:hidden;flex:1;min-height:0}
+.pv-content{flex:1;overflow:auto;padding:26px 34px 50px}
+
+.field{
+  width:100%;height:52px;border:1px solid var(--line);border-radius:13px;background:var(--white);
+  padding:0 18px;font-size:14px;outline:none;transition:.15s;
+}
+.field:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-light)}
+.field::placeholder{color:#b3bac7}
+
+.accordion{margin-top:26px;display:flex;flex-direction:column;gap:2px}
+.acc{border-bottom:1px solid transparent}
+.acc-head{display:flex;align-items:center;gap:0;padding:8px 0;cursor:pointer}
+.acc-pill{
+  display:inline-flex;align-items:center;height:34px;padding:0 18px;border-radius:18px;
+  border:1.5px solid var(--teal);color:var(--teal-dark);font-size:13px;font-weight:500;white-space:nowrap;
+  background:var(--white);transition:.15s;z-index:1;
+}
+.acc.open .acc-pill,.acc-pill:hover{background:var(--teal);color:#fff}
+.acc-line{flex:1;height:1.5px;background:linear-gradient(90deg,var(--teal),var(--teal-light));margin:0 4px}
+.acc-chev{width:26px;height:26px;display:grid;place-items:center;color:var(--teal);transition:.2s}
+.acc.open .acc-chev{transform:rotate(180deg)}
+.acc-body{max-height:0;overflow:hidden;transition:max-height .32s cubic-bezier(.4,0,.2,1);padding-left:2px}
+.acc.open .acc-body{max-height:520px}
+.acc[data-acc="addl"].open .acc-body{max-height:1900px}
+.acc[data-acc="tags"].open .acc-body{max-height:820px}
+.addl-inner{padding-top:8px}
+.ai-row3{display:flex;gap:8px;margin-bottom:16px}
+.ai-sel{flex:1;display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--muted)}
+.ai-sel select{height:38px;border:1px solid var(--line);border-radius:9px;padding:0 26px 0 11px;font-size:12.5px;background:#fff;color:var(--text);outline:none;appearance:none;-webkit-appearance:none;cursor:pointer;background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" stroke="%2377BDD3" stroke-width="2.5"><path d="M2 4l4 4 4-4"/></svg>');background-repeat:no-repeat;background-position:right 9px center}
+.ai-sel select:focus{border-color:var(--teal)}
+.ai-slider{margin-bottom:20px}
+.ai-slider-lbl{font-size:13px;color:var(--text);text-align:center;margin-bottom:8px}
+.ai-slider-lbl b{color:var(--teal-dark)}
+.ai-slider input[type=range]{width:100%;accent-color:var(--teal);cursor:pointer}
+.ai-q{margin-bottom:15px}
+.ai-q p{font-size:12.5px;color:#5a616c;margin-bottom:7px;line-height:1.45}
+.ai-q p span{color:var(--muted);font-size:11.5px}
+.ai-in{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 13px;font-size:13px;outline:none;background:#fff;transition:.13s}
+.ai-in::placeholder{color:#b3bac7}
+.ai-in:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-light)}
+.acc-inner{padding:14px 4px 18px}
+.acc-sel{font-size:11px;color:var(--teal-dark);margin-left:10px;font-weight:500}
+
+/* campaign options */
+.opt{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:11px;cursor:pointer;transition:.12s}
+.opt:hover{background:var(--teal-soft)}
+.opt .radio{width:18px;height:18px;border-radius:50%;border:2px solid #c4ccd8;display:grid;place-items:center;transition:.12s}
+.opt.on .radio{border-color:var(--teal)}
+.opt.on .radio::after{content:'';width:9px;height:9px;border-radius:50%;background:var(--teal)}
+.opt .ot{font-size:13px}.opt .od{font-size:11px;color:var(--muted)}
+
+/* tags */
+.tagsrc{display:flex;gap:6px;margin-bottom:12px;background:var(--bg);padding:4px;border-radius:10px;width:fit-content}
+.tagsrc button{font-size:12px;padding:6px 14px;border-radius:8px;color:var(--muted)}
+.tagsrc button.on{background:var(--white);color:var(--teal-dark);font-weight:500;box-shadow:0 1px 2px rgba(45,65,110,.18)}
+.tagcount{font-size:11px;color:var(--muted);margin-bottom:10px}
+.tagcount b{color:var(--teal-dark)}
+.tagcount.warn b{color:var(--pink)}
+.taglist{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.taglist.sel{max-height:240px;overflow-y:auto;align-content:flex-start;padding:2px}
+.taglist.sel::-webkit-scrollbar{width:7px}
+.taglist.sel::-webkit-scrollbar-thumb{background:#d7dde8;border-radius:4px}
+.tag{
+  display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 6px 0 12px;border-radius:15px;
+  background:var(--teal-soft);color:var(--teal-dark);font-size:12px;border:1px solid #d3e9f0;animation:pop .18s ease;
+}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.tag .x{width:17px;height:17px;border-radius:50%;display:grid;place-items:center;background:#cfe6ed;color:var(--teal-dark);font-size:13px;line-height:1}
+.tag .x:hover{background:var(--pink);color:#fff}
+.tag.sugg{background:var(--white);border:1px dashed #c8d2e0;color:var(--muted)}
+.tag.sugg:hover{border-color:var(--teal);color:var(--teal-dark);background:var(--teal-soft);cursor:pointer}
+.tag.sugg .plus{color:var(--teal)}
+.tagactions{display:flex;gap:8px;flex-wrap:wrap}
+.minibtn{font-size:11.5px;padding:7px 12px;border-radius:9px;border:1px solid var(--line);color:var(--text);background:var(--white);transition:.13s}
+.minibtn:hover{border-color:var(--teal);color:var(--teal-dark)}
+textarea.addl{width:100%;min-height:96px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13px;resize:vertical;outline:none;background:var(--white)}
+textarea.addl:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-light)}
+
+/* ============ Working card ============ */
+.work{flex:1;min-width:0;padding:22px 26px 26px 6px;display:flex;flex-direction:column;gap:12px}
+.wcard{
+  flex:1;display:flex;flex-direction:column;background:var(--white);border-radius:16px;
+  border:1px solid var(--line);overflow:hidden;position:relative;min-width:0;
+}
+.wtool{display:flex;align-items:center;gap:30px;padding:16px 24px;background:var(--white);border:1px solid var(--line);border-radius:16px;flex-wrap:wrap}
+.ctrl-label{font-size:12px;color:#3f4651;margin-bottom:7px}
+.radios{display:flex;gap:18px}
+.radio-opt{display:flex;align-items:center;gap:7px;cursor:pointer;font-size:12.5px;color:var(--text)}
+.radio-opt .rc{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--teal);display:grid;place-items:center}
+.radio-opt.on .rc{border-color:var(--teal)}
+.radio-opt.on .rc::after{content:'';width:7px;height:7px;border-radius:50%;background:var(--teal)}
+.radio-opt.on{color:var(--teal-dark);font-weight:500}
+
+.toggle-wrap{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--muted)}
+.toggle-wrap .side.act{color:var(--teal-dark);font-weight:600}
+.tg{width:42px;height:22px;border-radius:12px;background:var(--teal);position:relative;transition:.2s;cursor:pointer}
+.tg .knob{position:absolute;top:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.25);left:2px}
+.tg.right .knob{left:22px}
+
+.wtool .spacer{flex:1}
+.tbtn{display:inline-flex;align-items:center;gap:5px;padding:5px 15px;border-radius:30px;border:1.5px solid var(--teal);color:var(--teal);font-size:12px;line-height:20px;font-family:'Roboto';background:var(--white);transition:.13s}
+.tbtn:hover:not(:disabled){background:var(--teal-soft)}
+.tbtn:disabled{background:var(--disabled);border-color:var(--disabled);color:#fff;cursor:not-allowed}
+.tbtn svg{width:13px;height:13px}
+
+.tabs{display:flex;gap:26px;padding:16px 28px 0;border-bottom:1px solid var(--line)}
+.tab{padding:0 2px 12px;font-size:15px;color:var(--muted);position:relative;cursor:pointer;transition:.13s;font-family:'Roboto'}
+.tab:hover{color:var(--text)}
+.tab.on{color:#3f4651;font-weight:500}
+.tab.on::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2.5px;border-radius:2px;background:var(--pink)}
+
+.wcontent{flex:1;overflow:auto;padding:26px 30px 90px;position:relative}
+.wcontent::-webkit-scrollbar{width:8px}
+.wcontent::-webkit-scrollbar-thumb{background:#d7dde8;border-radius:4px}
+
+/* empty + loading states */
+.estate{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--muted);gap:16px;padding:30px}
+.estate .ava{width:96px;height:96px;border-radius:50%;background:linear-gradient(160deg,#eef7fa,#dceef4);display:grid;place-items:center}
+.estate .ava svg{width:70px;height:70px}
+.estate h3{font-family:'Montserrat';color:#5a616c;font-weight:600;font-size:16px}
+.estate p{max-width:330px;font-size:13px}
+
+.loading{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center}
+.loading .ring{width:74px;height:74px;position:relative}
+.loading .ring svg{width:100%;height:100%;animation:spin 1.1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading .ringface{position:absolute;inset:0;display:grid;place-items:center}
+.loading .ringface svg{width:38px;height:38px;animation:none}
+.lstatus{font-family:'Montserrat';font-weight:600;color:var(--teal-dark);font-size:15px;min-height:20px}
+.lsub{font-size:12px;color:var(--muted)}
+.lbar{width:260px;height:6px;border-radius:3px;background:var(--teal-soft);overflow:hidden}
+.lbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--teal-dark));border-radius:3px;transition:width .5s ease}
+.lsteps{display:flex;flex-direction:column;gap:7px;margin-top:4px;text-align:left;width:260px}
+.lstep{display:flex;align-items:center;gap:9px;font-size:12px;color:#b3bac7;transition:.2s}
+.lstep.done{color:var(--text)}.lstep.active{color:var(--teal-dark);font-weight:500}
+.lstep .ic{width:18px;height:18px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;font-size:11px}
+.lstep.done .ic{background:var(--teal);border-color:var(--teal);color:#fff}
+
+/* generated content */
+.gen{animation:fade .4s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.gen h3.bt{font-family:'Montserrat';font-size:17px;color:#3f4651;font-weight:700;margin-bottom:12px}
+.gen p{margin-bottom:12px;color:#5a616c;font-size:13.5px;line-height:1.65}
+.gen .sec{font-weight:700;color:#454b56;margin-top:6px}
+.gen ul,.gen ol{margin:0 0 14px 20px;color:#5a616c;font-size:13.5px;line-height:1.7}
+.gen li{margin-bottom:5px}
+.gen .cta{display:inline-block;margin-top:4px;background:var(--teal-soft);color:var(--teal-dark);font-weight:600;padding:4px 12px;border-radius:8px}
+.kw{color:var(--teal-dark);font-weight:600}
+.kw.lk{cursor:pointer;border-bottom:1.6px dotted var(--teal);transition:.12s}
+.kw.lk:hover{background:var(--teal-soft);border-radius:3px}
+.kw.active{background:var(--teal);color:#fff;border-radius:5px;padding:1px 5px;border-bottom-color:transparent;box-shadow:0 3px 10px rgba(119,189,211,.5)}
+
+/* screenplay */
+.scene{margin-bottom:26px}
+.scene .sh{font-family:'Montserrat';font-weight:700;color:#3f4651;font-size:14px;margin-bottom:4px}
+.scene .tc{font-size:11px;color:var(--pink);font-weight:600;margin-bottom:8px}
+.scene p{font-size:13px;margin-bottom:6px}
+.scene ul{margin:6px 0 0 18px;font-size:13px}
+.thumbs{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0 4px}
+.thumb{width:52px;height:52px;border-radius:9px;position:relative;overflow:hidden;box-shadow:var(--shadow-soft);cursor:pointer;transition:.15s;flex-shrink:0}
+.thumb:hover{transform:scale(1.08);box-shadow:0 6px 14px rgba(45,65,110,.2)}
+.thumb .tt{position:absolute;left:0;right:0;bottom:0;font-size:6.5px;color:#fff;text-align:center;padding:2px 1px;background:rgba(0,0,0,.35);line-height:1.1}
+.thumb .thumb-dur{position:absolute;top:3px;right:3px;font-size:6.5px;color:#fff;background:rgba(0,0,0,.5);padding:1px 4px;border-radius:7px}
+.thumb.active{outline:3px solid var(--teal);outline-offset:2px;transform:scale(1.12);box-shadow:0 10px 22px rgba(119,189,211,.55);z-index:1}
+.sp-hint{font-size:11.5px;color:var(--muted);background:var(--teal-soft);border:1px solid #d8eef4;border-radius:10px;padding:9px 13px;margin-bottom:20px;line-height:1.5}
+/* example popover */
+.peek{position:fixed;z-index:90;width:244px;background:#fff;border-radius:16px;box-shadow:0 22px 60px rgba(20,30,60,.32);padding:10px;display:none;animation:rise .16s ease}
+.peek-img{height:250px;border-radius:11px;position:relative;overflow:hidden}
+.peek-dur{position:absolute;left:9px;bottom:9px;background:rgba(0,0,0,.58);color:#fff;font-size:10px;padding:3px 10px;border-radius:11px}
+.peek-meta{padding:10px 7px 5px}
+.peek-tag{font-family:'Montserrat';font-weight:700;color:#3f4651;font-size:13px}
+.peek-sub{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.45}
+.peek-sub b{color:var(--teal-dark)}
+.peek-x{position:absolute;top:16px;right:16px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;display:grid;place-items:center;font-size:15px;cursor:pointer;z-index:2}
+.peek-x:hover{background:var(--pink)}
+.peek-arrow{position:absolute;width:15px;height:15px;background:#fff;transform:rotate(45deg);bottom:-7px;border-radius:3px;box-shadow:4px 4px 10px rgba(20,30,60,.10)}
+.peek.below .peek-arrow{bottom:auto;top:-7px;box-shadow:-4px -4px 10px rgba(20,30,60,.07)}
+
+/* storyboard */
+.sb{display:flex;flex-direction:column;gap:22px}
+.sb-row{display:flex;gap:20px;align-items:flex-start}
+.sb-row .scene{flex:1;min-width:0;margin-bottom:0}
+.sb-row .still{width:44%;max-width:300px;min-width:150px;height:auto;aspect-ratio:4/3;flex-shrink:0}
+.still{border-radius:14px;overflow:hidden;box-shadow:var(--shadow-soft);position:relative;height:230px}
+.still .cap{position:absolute;left:0;right:0;bottom:0;padding:10px 12px;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff;font-size:11px}
+.still .badge{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.45);color:#fff;font-size:10px;padding:3px 9px;border-radius:11px;backdrop-filter:blur(3px)}
+.still .play{position:absolute;inset:0;margin:auto;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.85);display:grid;place-items:center;opacity:0;transition:.18s}
+.still:hover .play{opacity:1}
+.still .play svg{width:18px;height:18px;color:var(--teal-dark);margin-left:3px}
+
+/* Generate FAB */
+.fab{
+  position:absolute;right:26px;bottom:24px;width:90px;height:90px;border-radius:50%;
+  background:#ff8cb5;color:#fff;
+  display:flex;flex-direction:row;align-items:center;justify-content:center;gap:5px;
+  box-shadow:0 4px 4px rgba(0,0,0,.25);transition:.16s;z-index:5;
+}
+.fab:hover{transform:scale(1.05)}
+.fab:active{transform:scale(.97)}
+.fab span{font-size:12px;font-weight:700;font-family:'Roboto';white-space:nowrap}
+.fab svg{width:14px;height:14px}
+.fab.busy{pointer-events:none;opacity:.85}
+.fab.busy .fi{animation:spin 1s linear infinite}
+
+/* ============ Modals ============ */
+.scrim{position:fixed;inset:0;background:rgba(38,49,71,.55);display:none;align-items:center;justify-content:center;z-index:100;padding:20px;animation:fade .2s ease}
+.scrim.show{display:flex}
+.modal{background:var(--white);border-radius:18px;box-shadow:0 30px 80px rgba(20,30,60,.35);animation:rise .28s cubic-bezier(.2,.7,.3,1)}
+@keyframes rise{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:none}}
+
+/* onboarding */
+.onboard{width:560px;max-width:100%;background:var(--white);border:5px solid var(--teal-dark);border-radius:20px;padding:34px 40px 40px;text-align:center;position:relative}
+.onboard .close{position:absolute;top:16px;right:18px;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--teal);color:var(--teal);display:grid;place-items:center;font-size:16px}
+.onboard .close:hover{background:var(--teal);color:#fff}
+.onboard h1{color:var(--teal-dark);font-size:40px;font-weight:600;margin-bottom:8px;font-family:'Montserrat'}
+.onboard .robo{margin:4px auto 14px;display:flex;justify-content:center}
+.onboard .robo-img{height:200px;width:auto;display:block}
+.onboard h3{color:var(--teal-dark);font-size:20px;font-weight:600;margin-bottom:12px;font-family:'Montserrat'}
+.onboard p{color:var(--muted);font-size:14px;max-width:430px;margin:0 auto 24px;line-height:1.6}
+.btn-pink{background:#ff8cb5;color:#fff;font-weight:400;font-size:12px;line-height:20px;padding:5px 15px;border-radius:30px;font-family:'Roboto';transition:.15s}
+.btn-pink:hover{background:#ff79a8}
+.btn-teal{background:var(--teal);color:#fff;font-weight:500;font-size:12.5px;padding:9px 18px;border-radius:9px;transition:.13s}
+.btn-teal:hover{background:var(--teal-dark)}
+.btn-ghost{border:1px solid var(--line);color:var(--muted);font-size:12.5px;padding:9px 18px;border-radius:9px}
+.btn-ghost:hover{border-color:var(--teal);color:var(--teal-dark)}
+
+/* guardrail */
+.guard{width:520px;max-width:100%;padding:24px 26px}
+.guard h3{font-family:'Montserrat';font-size:16px;color:#3f4651;font-weight:700;margin-bottom:8px}
+.guard p{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:16px}
+.guard hr{border:none;border-top:1px solid var(--line);margin:0 0 16px}
+.guard .actions{display:flex;justify-content:flex-end;gap:10px}
+
+/* toast */
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(80px);background:#2c3340;color:#fff;font-size:12.5px;padding:11px 20px;border-radius:11px;box-shadow:0 12px 30px rgba(0,0,0,.3);z-index:200;opacity:0;transition:.28s;display:flex;align-items:center;gap:9px}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast svg{width:15px;height:15px;color:var(--teal)}
+
+@media(max-width:1180px){
+  :root{--panel:360px}
+  .grid{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Header -->
+  <header class="header">
+    <div class="logo" onclick="go('manager')"><img src="assets/alison_logo.png" alt="Alison.Ai"></div>
+    <div class="chip fb"><img class="fbic" src="assets/fb.svg" alt="Facebook"><span class="ellip" id="campaignChip">Level1 : Level2-level3, level3…</span></div>
+    <div class="spacer"></div>
+    <div class="daterange">This month · <b>Jan 1, 2023 – Dec 8, 2023</b></div>
+  </header>
+
+  <div class="body">
+    <!-- Left rail -->
+    <nav class="rail">
+      <div class="railpanel">
+        <div class="rtop">
+          <button class="ritem" onclick="toast('Dashboard — coming soon')"><span class="ric"><img src="assets/mi_dashboard.png" alt=""></span><span class="rlbl">Dashboard</span></button>
+          <button class="ritem" onclick="toast('Elements — coming soon')"><span class="ric"><img src="assets/mi_elements.png" alt=""></span><span class="rlbl">Elements</span></button>
+          <button class="ritem" onclick="toast('Creatives — coming soon')"><span class="ric"><img src="assets/mi_creatives.png" alt=""></span><span class="rlbl">Creatives</span></button>
+          <button class="ritem smart" onclick="go('manager')"><span class="ric"><img src="assets/mi_smart.png" alt=""></span><span class="rlbl">Smart Brief</span></button>
+          <div class="rsub">
+            <button onclick="newBrief()">Create</button>
+            <button onclick="go('manager')">Manage</button>
+          </div>
+          <button class="ritem" onclick="toast('Copy — coming soon')"><span class="ric"><img src="assets/mi_copy.png" alt=""></span><span class="rlbl">Copy</span></button>
+        </div>
+        <button class="ritem rbottom" onclick="toast('User Management — coming soon')"><span class="ric"><img src="assets/mi_user.png" alt=""></span><span class="rlbl">User Management</span></button>
+      </div>
+    </nav>
+
+    <!-- Main scroll area -->
+    <div class="main">
+
+      <!-- ===== MANAGER ===== -->
+      <section class="manager" id="manager">
+        <div class="mgr-title">SMART Brief<sup>™</sup> Manager</div>
+        <div class="searchbar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="search" placeholder="Search (name, date)…" oninput="renderGrid()">
+        </div>
+        <div class="mgr-tools">
+          <button class="sortpill" onclick="toggleSort()">Sort by <b id="sortLbl">Date created</b>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+        </div>
+        <div class="grid" id="grid"></div>
+      </section>
+
+      <!-- ===== EDITOR ===== -->
+      <section class="editor" id="editor">
+        <!-- left panel -->
+        <div class="epanel">
+          <div class="brand">
+            <div class="ava">$ROBOT_AVA$</div>
+            <h2>SMART Brief <sup>™</sup></h2>
+          </div>
+          <input class="field" id="briefName" placeholder="Name" oninput="state.name=this.value">
+
+          <div class="accordion" id="accordion">
+            <!-- Campaigns -->
+            <div class="acc" data-acc="campaigns">
+              <div class="acc-head" onclick="toggleAcc('campaigns')">
+                <span class="acc-pill">Campaigns</span><span class="acc-sel" id="campSel"></span>
+                <span class="acc-line"></span>
+                <span class="acc-chev"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></span>
+              </div>
+              <div class="acc-body"><div class="acc-inner" id="campBody"></div></div>
+            </div>
+            <!-- Selected Tags -->
+            <div class="acc" data-acc="tags">
+              <div class="acc-head" onclick="toggleAcc('tags')">
+                <span class="acc-pill">Selected Tags</span><span class="acc-sel" id="tagSel"></span>
+                <span class="acc-line"></span>
+                <span class="acc-chev"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></span>
+              </div>
+              <div class="acc-body"><div class="acc-inner" id="tagBody"></div></div>
+            </div>
+            <!-- Additional info -->
+            <div class="acc" data-acc="addl">
+              <div class="acc-head" onclick="toggleAcc('addl')">
+                <span class="acc-pill">Additional info</span>
+                <span class="acc-line"></span>
+                <span class="acc-chev"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></span>
+              </div>
+              <div class="acc-body"><div class="acc-inner addl-inner">
+                <div class="ai-row3">
+                  <label class="ai-sel">OS<select><option>iOS</option><option>Android</option><option>Web</option><option>All platforms</option></select></label>
+                  <label class="ai-sel">Screen ratio<select><option>4:5</option><option>9:16</option><option>1:1</option><option>16:9</option></select></label>
+                  <label class="ai-sel">Concept<select><option>Auto</option><option>Story-led</option><option>Product</option><option>UGC</option></select></label>
+                </div>
+                <div class="ai-slider">
+                  <div class="ai-slider-lbl">Length: <b id="lenVal">35s</b></div>
+                  <input type="range" min="6" max="60" value="35" oninput="document.getElementById('lenVal').textContent=this.value+'s'">
+                </div>
+                <div class="ai-q"><p>Do you have any additional requirements or preferences for the ad? <span>(e.g. incorporating specific tags from the data, featuring a particular character or mascot, etc.)</span></p><input class="ai-in" id="addlInfo" oninput="state.additional=this.value" placeholder="e.g. feature our mascot; lean on the night-studio tag"></div>
+                <div class="ai-q"><p>Who is your target audience? <span>(e.g. age group, gender, interests, demographics, etc.)</span></p><input class="ai-in" placeholder="e.g. creators &amp; musicians, 18–35"></div>
+                <div class="ai-q"><p>Do you have any specific brand guidelines or color schemes to adhere to? <span>(e.g. logo usage, typography, color palette, etc.)</span></p><input class="ai-in" placeholder="e.g. teal &amp; white, Montserrat headings"></div>
+                <div class="ai-q"><p>What tone or style do you prefer for the ad? <span>(e.g. humorous, inspirational, educational, dramatic, etc.)</span></p><input class="ai-in" placeholder="e.g. inspirational, slightly melancholic"></div>
+                <div class="ai-q"><p>Are there any specific scenes or visual elements you would like to include? <span>(e.g. product close-ups, customer testimonials, animation, etc.)</span></p><input class="ai-in" placeholder="e.g. night studio, a single rose, a tear"></div>
+                <div class="ai-q"><p>Do you have any preferred music or sound effects for the ad? <span>(e.g. upbeat, relaxing, ambient, voiceover, etc.)</span></p><input class="ai-in" placeholder="e.g. ambient build that swells then fades"></div>
+                <div class="ai-q"><p>Would you like to include any specific call-to-action (CTA) in the ad? <span>(e.g. visit the website, download the app, sign up for a newsletter, etc.)</span></p><input class="ai-in" placeholder="e.g. JOIN NOW!"></div>
+                <div class="ai-q"><p>Are there any key messages or unique selling points (USPs) you want to highlight in the ad?</p><input class="ai-in" placeholder="e.g. where passion meets technology"></div>
+              </div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- working card -->
+        <div class="work">
+          <div class="wtool">
+              <div>
+                <div class="ctrl-label">Creativity level</div>
+                <div class="radios" id="creativity">
+                  <label class="radio-opt" data-v="low"   onclick="setCreativity('low')"><span class="rc"></span>Low</label>
+                  <label class="radio-opt" data-v="medium" onclick="setCreativity('medium')"><span class="rc"></span>Medium</label>
+                  <label class="radio-opt on" data-v="high" onclick="setCreativity('high')"><span class="rc"></span>High</label>
+                </div>
+              </div>
+              <div>
+                <div class="ctrl-label">Prioritize</div>
+                <div class="toggle-wrap">
+                  <span class="side" id="sideComp">Competitors</span>
+                  <div class="tg right" id="prioToggle" onclick="togglePrio()"><span class="knob"></span></div>
+                  <span class="side act" id="sideMine">Mine</span>
+                </div>
+              </div>
+              <div class="spacer"></div>
+              <button class="tbtn" id="undoBtn" onclick="undo()" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>Undo</button>
+              <button class="tbtn" id="redoBtn" onclick="redo()" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg>Redo</button>
+              <button class="tbtn" onclick="openPreview()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>Preview</button>
+          </div>
+
+          <div class="wcard">
+            <div class="tabs" id="tabs">
+              <div class="tab on" data-tab="screenplay" onclick="setTab('screenplay')">Screenplay</div>
+              <div class="tab" data-tab="brief" onclick="setTab('brief')">Brief</div>
+              <div class="tab" data-tab="storyboard" onclick="setTab('storyboard')">Story Board</div>
+            </div>
+
+            <div class="wcontent" id="wcontent"></div>
+
+            <button class="fab" id="fab" onclick="generate()">
+              <span id="fabLabel">Generate</span>
+              <svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== PREVIEW (read-only presentation) ===== -->
+      <section class="pvview" id="preview">
+        <div class="pv-top">
+          <div class="brand">
+            <div class="ava">$ROBOT_AVA$</div>
+            <h2>SMART Brief <sup>™</sup></h2>
+          </div>
+          <div class="pv-actions">
+            <button class="pv-btn" onclick="go('editor')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Back to editor</button>
+            <button class="pv-btn" onclick="toast('Share link copied to clipboard')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share</button>
+          </div>
+        </div>
+        <div class="pv-card">
+          <div class="tabs" id="pvTabs">
+            <div class="tab on" data-tab="screenplay" onclick="setTab('screenplay')">Screenplay</div>
+            <div class="tab" data-tab="brief" onclick="setTab('brief')">Brief</div>
+            <div class="tab" data-tab="storyboard" onclick="setTab('storyboard')">Story Board</div>
+          </div>
+          <div class="pv-content" id="pvContent"></div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===== Modals ===== -->
+<div class="scrim" id="scrimOnboard">
+  <div class="onboard">
+    <button class="close" onclick="closeModal('scrimOnboard')">×</button>
+    <h1>It's finally here!</h1>
+    <div class="robo">$ROBOT_FULL$</div>
+    <h3>Say hello to Alison's New Smart Brief!</h3>
+    <p>Smarter, rich in content and absolutely automated — harness the power of AI to create exciting and imaginative creatives in minutes!</p>
+    <button class="btn-pink" onclick="closeModal('scrimOnboard');newBrief(true)">Try Smart Brief Now!</button>
+  </div>
+</div>
+
+<div class="scrim" id="scrimFew">
+  <div class="modal guard">
+    <h3>We need a bit more…</h3>
+    <p>Our AI needs at least <b>10 tags</b> to generate content. We can add your selection to Alison's recommended tags, or you can collect some more.</p>
+    <hr>
+    <div class="actions">
+      <button class="btn-ghost" onclick="closeModal('scrimFew');openAcc('tags')">Collect more</button>
+      <button class="btn-teal" onclick="addRecommended()">Add Alison's tags</button>
+    </div>
+  </div>
+</div>
+
+<div class="scrim" id="scrimMany">
+  <div class="modal guard">
+    <h3>Whoa! That's a bit much</h3>
+    <p>Our AI works best with <b>50 tags or less</b>. Please revise your collection before generating.</p>
+    <hr>
+    <div class="actions">
+      <button class="btn-ghost" onclick="closeModal('scrimMany')">Cancel</button>
+      <button class="btn-teal" onclick="closeModal('scrimMany');openAcc('tags')">Revise tags</button>
+    </div>
+  </div>
+</div>
+
+<div class="peek" id="peek"></div>
+
+<div class="toast" id="toast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg><span id="toastMsg"></span></div>
+
+<script>
+/* ============================================================
+   Robot SVGs
+============================================================ */
+/* real SMART Brief robot mascot exported from Figma (node 4904:7402) */
+const ROBOT_AVA = `<img class="robot-img" src="assets/robot.png" alt="Alison SMART Brief">`;
+
+/* real meditating-robot illustration from Figma (node 5759:17087) */
+const ROBOT_FULL = `<img class="robo-img" src="assets/robot_full.png" alt="Alison robot">`;
+
+document.querySelectorAll('.ava').forEach(e=>{ if(e.innerHTML.includes('$ROBOT_AVA$')) e.innerHTML=ROBOT_AVA; });
+document.body.innerHTML = document.body.innerHTML
+  .replace('$ROBOT_AVA$', ROBOT_AVA)
+  .replace('$ROBOT_FULL$', ROBOT_FULL);
+
+/* ============================================================
+   Cinematic "still" generator (procedural gradients)
+============================================================ */
+const STILLS = {
+  night:   'radial-gradient(120% 90% at 70% 20%, #3a4a6b 0%, #1a2236 45%, #0c1020 100%)',
+  flare:   'radial-gradient(60% 60% at 50% 45%, #fff 0%, #ffe9b0 12%, #c98a3a 30%, #2a2030 70%, #14101c 100%)',
+  desk:    'linear-gradient(160deg,#2a3550 0%,#1b2238 55%,#0e1322 100%)',
+  rose:    'radial-gradient(80% 80% at 40% 50%, #b03a55 0%, #5e1f33 50%, #1a0e16 100%)',
+  cry:     'radial-gradient(70% 90% at 50% 30%, #6a5a72 0%, #2c2538 55%, #120e18 100%)',
+  cta:     'linear-gradient(135deg,#0c7fa4 0%,#77BDD3 60%,#cfe6ed 100%)',
+  app:     'linear-gradient(160deg,#163a55 0%,#0c2233 100%)',
+  hand:    'radial-gradient(90% 90% at 60% 40%,#5c4a52 0%,#2a2230 60%,#120e16 100%)',
+  music:   'linear-gradient(140deg,#3a2c5e 0%,#1c1530 100%)',
+  fav:     'linear-gradient(135deg,#7a3aa0 0%,#3a1c55 100%)',
+  gift:    'radial-gradient(70% 70% at 50% 40%,#e08a3a 0%,#7a3a2a 50%,#1a1012 100%)',
+  studio:  'radial-gradient(100% 80% at 50% 28%, #4a5a7b 0%, #232c44 55%, #11162a 100%)',
+  portrait:'radial-gradient(72% 80% at 50% 36%, #cf9a78 0%, #7a4a3a 52%, #281712 100%)',
+  portrait2:'radial-gradient(72% 80% at 50% 36%, #ddb2c4 0%, #8a5a72 52%, #2a1820 100%)',
+};
+/* every card/thumbnail/still/preview/popover routes through this — real photos now */
+function stillCSS(key){ if(!STILLS[key]) key='night'; return "#16203a url('assets/img/"+key+".jpg') center/cover no-repeat"; }
+
+/* ============================================================
+   Data
+============================================================ */
+const state = {
+  view:'manager', tab:'screenplay', creativity:'high', prioritize:'mine',
+  name:'', campaign:0, additional:'',
+  tags:['creator','passion','studio','night','iPhone','laptop','music','rose','support','connection','authentic','craft'],
+  history:[], hist:-1, currentBrief:null, openAcc:null, sortDesc:true,
+};
+
+const CAMPAIGNS = [
+  {t:'Creator Platform — Brand', d:'12 ads · updated 2d ago'},
+  {t:'Summer Launch 2023', d:'8 ads · updated 5d ago'},
+  {t:'Q4 Holiday Push', d:'21 ads · updated 1w ago'},
+  {t:'Music App — Retargeting', d:'5 ads · updated 3w ago'},
+];
+
+const TAG_BANK = {
+  mine:['creator','passion','studio','night','iPhone','laptop','music','rose','support','connection','authentic','craft','dual-stream','artist','dedication','emotion','platform','creative','late-night','hustle'],
+  competitors:['viral','trend','hook','UGC','testimonial','discount','urgency','FOMO','influencer','unboxing','duet','remix','challenge','giveaway','launch','beta','exclusive','drop','collab','behind-the-scenes','tutorial','aesthetic','vibe','glow-up','soundtrack','transition','POV','grwm','haul','review','viral-sound','trending-audio','greenscreen','stitch','storytime','day-in-life','product-demo','before-after','countdown','limited-drop']
+};
+let tagSource = 'mine';
+
+const SEED_BRIEFS = Array.from({length:19},(_,i)=>({
+  id:i+1, name:'Brief '+(i+1),
+  date: 1670000000000 - i*86400000*2,
+}));
+
+/* ============================================================
+   View routing
+============================================================ */
+function go(view){
+  state.view = view;
+  document.getElementById('manager').style.display = view==='manager' ? 'block':'none';
+  document.getElementById('editor').classList.toggle('show', view==='editor');
+  document.getElementById('preview').classList.toggle('show', view==='preview');
+  if(view==='manager') renderGrid();
+  document.querySelector('.main').scrollTop = 0;
+}
+
+/* ============================================================
+   Manager grid
+============================================================ */
+function clipSVG(){
+  return `<svg viewBox="0 0 64 78" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="6" y="8" width="52" height="66" rx="7" fill="#fff" stroke="#cdd5e2" stroke-width="2"/>
+    <rect x="22" y="3" width="20" height="10" rx="3" fill="#eef1f6" stroke="#cdd5e2" stroke-width="2"/>
+    <path d="M16 26h32M16 34h32M16 42h22" stroke="#dbe1ea" stroke-width="3" stroke-linecap="round"/>
+    <g transform="translate(36,44)">
+      <circle cx="13" cy="14" r="14" fill="#fff"/>
+      <rect x="3" y="6" width="20" height="15" rx="6" fill="#77BDD3"/>
+      <rect x="6" y="9" width="14" height="9" rx="4" fill="#1c2433"/>
+      <circle cx="10" cy="13.5" r="1.6" fill="#9be3f2"/><circle cx="16" cy="13.5" r="1.6" fill="#9be3f2"/>
+      <rect x="11" y="2" width="4" height="4" rx="2" fill="#9be3f2"/>
+    </g></svg>`;
+}
+function renderGrid(){
+  const q=(document.getElementById('search').value||'').toLowerCase();
+  let list = SEED_BRIEFS.filter(b=>b.name.toLowerCase().includes(q));
+  list.sort((a,b)=> state.sortDesc ? b.date-a.date : a.date-b.date);
+  const g=document.getElementById('grid');
+  let html = `<div class="card new" onclick="newBrief()"><div class="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg></div><div class="lbl">New Brief</div></div>`;
+  const arts=['night','desk','rose','cta','flare','portrait','music','fav','studio','hand','app','gift','cry','portrait2'];
+  html += list.map(b=>`<div class="card" onclick="openBrief(${b.id})"><div class="cardthumb" style="background:${stillCSS(arts[(b.id-1)%arts.length])}"><span class="ct-play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span><img class="ct-bot" src="assets/robot.png" alt=""></div><div class="lbl">${b.name}</div></div>`).join('');
+  g.innerHTML = html;
+}
+function toggleSort(){ state.sortDesc=!state.sortDesc; document.getElementById('sortLbl').textContent = state.sortDesc?'Date created':'Date (oldest)'; renderGrid(); }
+
+function newBrief(silent){
+  state.name=''; state.additional=''; state.campaign=0;
+  state.tags=['creator','passion','studio','night','iPhone','laptop','music','rose','support','connection','authentic','craft'];
+  state.history=[]; state.hist=-1; state.currentBrief=null; state.tab='screenplay';
+  syncEditor(); go('editor'); setTab('screenplay'); renderEmpty();
+  if(!silent) toast('New brief started');
+}
+function openBrief(id){
+  state.name='Brief '+id; state.history=[]; state.hist=-1; state.currentBrief=null; state.tab='screenplay';
+  syncEditor(); go('editor'); setTab('screenplay');
+  // pre-loaded briefs already have content
+  doGenerate(true);
+}
+
+/* ============================================================
+   Editor sync
+============================================================ */
+function syncEditor(){
+  document.getElementById('briefName').value = state.name;
+  document.getElementById('addlInfo').value = state.additional;
+  document.getElementById('campaignChip').textContent = CAMPAIGNS[state.campaign].t;
+  renderCampaigns(); renderTags(); updateHistButtons();
+  // creativity radios
+  document.querySelectorAll('#creativity .radio-opt').forEach(r=>r.classList.toggle('on', r.dataset.v===state.creativity));
+  // prio
+  setPrioUI();
+}
+function renderCampaigns(){
+  document.getElementById('campBody').innerHTML = CAMPAIGNS.map((c,i)=>
+    `<div class="opt ${i===state.campaign?'on':''}" onclick="pickCampaign(${i})"><span class="radio"></span><span><span class="ot">${c.t}</span><br><span class="od">${c.d}</span></span></div>`).join('');
+  document.getElementById('campSel').textContent = CAMPAIGNS[state.campaign].t;
+}
+function pickCampaign(i){ state.campaign=i; renderCampaigns(); document.getElementById('campaignChip').textContent=CAMPAIGNS[i].t; }
+
+function renderTags(){
+  const c = state.tags.length;
+  const warn = c<10||c>50;
+  document.getElementById('tagSel').textContent = c+' tags';
+  const bank = TAG_BANK[tagSource].filter(t=>!state.tags.includes(t));
+  document.getElementById('tagBody').innerHTML = `
+    <div class="tagsrc">
+      <button class="${tagSource==='mine'?'on':''}" onclick="setTagSource('mine')">Mine</button>
+      <button class="${tagSource==='competitors'?'on':''}" onclick="setTagSource('competitors')">Competitors</button>
+    </div>
+    <div class="tagcount ${warn?'warn':''}"><b>${c}</b> / 50 tags selected${c<10?' · need '+(10-c)+' more':''}${c>50?' · '+(c-50)+' too many':''}</div>
+    <div class="taglist sel">
+      ${state.tags.map(t=>`<span class="tag">${t}<span class="x" onclick="rmTag('${t}')">×</span></span>`).join('')}
+    </div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:7px">Add from ${tagSource==='mine'?'your data':'competitor data'}:</div>
+    <div class="taglist">
+      ${bank.slice(0,14).map(t=>`<span class="tag sugg" onclick="addTag('${t}')"><span class="plus">+</span>${t}</span>`).join('')||'<span style="font-size:12px;color:var(--muted)">All added</span>'}
+    </div>
+    <div class="tagactions">
+      <button class="minibtn" onclick="addRecommended()">✨ Use Alison's recommended</button>
+      <button class="minibtn" onclick="importCompetitors()">Import competitor set (40)</button>
+      <button class="minibtn" onclick="clearTags()">Clear all</button>
+    </div>`;
+}
+function setTagSource(s){ tagSource=s; renderTags(); }
+function addTag(t){ if(!state.tags.includes(t)) state.tags.push(t); renderTags(); }
+function rmTag(t){ state.tags=state.tags.filter(x=>x!==t); renderTags(); }
+function clearTags(){ state.tags=[]; renderTags(); }
+function addRecommended(){
+  closeModal('scrimFew');
+  TAG_BANK.mine.slice(0,12).forEach(t=>{ if(!state.tags.includes(t)) state.tags.push(t); });
+  openAcc('tags'); renderTags(); toast("Added Alison's recommended tags");
+}
+function importCompetitors(){
+  TAG_BANK.competitors.forEach(t=>{ if(!state.tags.includes(t)) state.tags.push(t); });
+  TAG_BANK.mine.forEach(t=>{ if(!state.tags.includes(t)) state.tags.push(t); });
+  renderTags(); toast('Imported competitor tag set');
+}
+
+/* accordions */
+function toggleAcc(k){
+  const el=document.querySelector(`.acc[data-acc="${k}"]`);
+  const isOpen=el.classList.contains('open');
+  document.querySelectorAll('.acc').forEach(a=>a.classList.remove('open'));
+  if(!isOpen) el.classList.add('open');
+}
+function openAcc(k){
+  document.querySelectorAll('.acc').forEach(a=>a.classList.remove('open'));
+  document.querySelector(`.acc[data-acc="${k}"]`).classList.add('open');
+  document.querySelector(`.acc[data-acc="${k}"]`).scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+/* controls */
+function setCreativity(v){ state.creativity=v; document.querySelectorAll('#creativity .radio-opt').forEach(r=>r.classList.toggle('on', r.dataset.v===v)); }
+function togglePrio(){ state.prioritize = state.prioritize==='mine'?'competitors':'mine'; setPrioUI(); }
+function setPrioUI(){
+  const t=document.getElementById('prioToggle');
+  t.classList.toggle('right', state.prioritize==='mine');
+  document.getElementById('sideMine').classList.toggle('act', state.prioritize==='mine');
+  document.getElementById('sideComp').classList.toggle('act', state.prioritize==='competitors');
+}
+
+/* tabs */
+function setTab(t){
+  state.tab=t;
+  hidePeek();
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on', x.dataset.tab===t));
+  if(state.view==='preview') renderPreview(); else renderContent();
+}
+
+/* ============================================================
+   Generation
+============================================================ */
+function renderEmpty(){
+  document.getElementById('wcontent').innerHTML = `
+    <div class="estate">
+      <div class="ava">${ROBOT_AVA}</div>
+      <h3>Let's build your brief</h3>
+      <p>Pick a campaign, fine-tune your tags and creativity, then hit <b style="color:var(--pink)">Generate</b>. Alison will draft the brief, screenplay and storyboard for you.</p>
+    </div>`;
+  document.getElementById('fabLabel').textContent='Generate';
+}
+
+const STEPS = ['Analyzing campaign data','Reviewing selected tags','Drafting the brief','Writing the screenplay','Rendering the storyboard'];
+function generate(){
+  const c=state.tags.length;
+  if(c<10){ openModal('scrimFew'); return; }
+  if(c>50){ openModal('scrimMany'); return; }
+  doGenerate(false);
+}
+
+function doGenerate(instant){
+  const fab=document.getElementById('fab');
+  const wc=document.getElementById('wcontent');
+  if(instant){ buildBrief(); pushHistory(); renderContent(); document.getElementById('fabLabel').textContent='Regenerate'; return; }
+
+  fab.classList.add('busy');
+  const total = state.tags.length;
+  wc.innerHTML = `
+    <div class="loading">
+      <div class="ring">
+        <svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="20" fill="none" stroke="#eaf5f8" stroke-width="5"/><circle cx="25" cy="25" r="20" fill="none" stroke="#77BDD3" stroke-width="5" stroke-linecap="round" stroke-dasharray="90 200"/></svg>
+        <div class="ringface">${ROBOT_AVA}</div>
+      </div>
+      <div>
+        <div class="lstatus" id="lstatus">Warming up…</div>
+        <div class="lsub" id="lsub">Reading ${total} tags from ${CAMPAIGNS[state.campaign].t}</div>
+      </div>
+      <div class="lbar"><i id="lbar"></i></div>
+      <div class="lsteps" id="lsteps">${STEPS.map((s,i)=>`<div class="lstep" data-i="${i}"><span class="ic">${i+1}</span>${s}</div>`).join('')}</div>
+    </div>`;
+  let i=0;
+  const bar=document.getElementById('lbar');
+  const tick=()=>{
+    const steps=document.querySelectorAll('.lstep');
+    if(i>0) steps[i-1].classList.remove('active'), steps[i-1].classList.add('done'), steps[i-1].querySelector('.ic').innerHTML='✓';
+    if(i<STEPS.length){
+      steps[i].classList.add('active');
+      document.getElementById('lstatus').textContent=STEPS[i]+'…';
+      bar.style.width = ((i+1)/STEPS.length*100)+'%';
+      i++;
+      setTimeout(tick, 560+Math.min(400, state.tags.length*8));
+    } else {
+      buildBrief(); pushHistory();
+      fab.classList.remove('busy');
+      document.getElementById('fabLabel').textContent='Regenerate';
+      renderContent();
+      toast('Brief generated');
+    }
+  };
+  setTimeout(tick, 350);
+}
+
+function buildBrief(){
+  const creativeOpeners = {
+    low:'A clean, conversion-focused spot that states the value plainly.',
+    medium:'A warm, story-led spot balancing emotion with a clear product hook.',
+    high:'A cinematic, emotionally-charged film that leads with feeling and lets the product breathe underneath.'
+  };
+  const priorityNote = state.prioritize==='mine'
+    ? 'Built around <span class="kw">your</span> top-performing tags and brand voice.'
+    : 'Tuned against <span class="kw">competitor</span> trends to find white-space in the market.';
+  const title = state.name?.trim() || 'Your Craft, Our Platform';
+
+  state.currentBrief = {
+    title, creativity:state.creativity, prioritize:state.prioritize,
+    opener:creativeOpeners[state.creativity], priorityNote,
+    scenes:SCENES, tagsUsed:[...state.tags]
+  };
+}
+
+/* canonical scenes (from the Figma).
+   Each scene's `text` is plain copy; `links` are ELEMENTS pulled from past creatives.
+   A link ties an example clip (art/label/dur) to the exact element-word in the script,
+   so clicking either side cross-highlights the other and shows the example. */
+const SCENES = [
+  { n:1, time:'0–3s', title:'The studio at night',
+    text:`REAL FOOTAGE of an artistic studio at <b>night</b>. A single vertical <b>4:5 format</b>, resolution 900×720. Opening with the creative copy as the logo appears. In the dim light, the silhouette of the CREATOR MALE is seen — a FLARE of light hinting at his presence.`,
+    links:[
+      {id:'s1-creator', word:'CREATOR MALE', art:'portrait', label:'Creator', dur:'0:21'},
+      {id:'s1-flare', word:'FLARE', art:'flare', label:'Flare', dur:'0:08'},
+    ]},
+  { n:2, time:'3–20s', title:'The desk & the work',
+    text:`The camera focuses on a work desk. The CREATOR FEMALE is in an artist battle, dual-streaming her work — the interface of the APP is clearly visible. Beside her, a vase with a single ROSE rests on the laptop desk. <b>Music</b> begins to play. A HUMAN HAND reaches for the iPhone; the screen reflects the keyword FAVORITE. Connection lines appear, and GRAPHIC GIFTS float around the creation.`,
+    links:[
+      {id:'s2-creator', word:'CREATOR FEMALE', art:'portrait2', label:'Creator', dur:'0:19'},
+      {id:'s2-rose', word:'ROSE', art:'rose', label:'Rose', dur:'0:05'},
+      {id:'s2-laptop', word:'laptop desk', art:'desk', label:'Desk', dur:'0:14'},
+      {id:'s2-app', word:'APP', art:'app', label:'App UI', dur:'0:12'},
+      {id:'s2-hand', word:'HUMAN HAND', art:'hand', label:'Hand', dur:'0:07'},
+      {id:'s2-fav', word:'FAVORITE', art:'fav', label:'Favorite', dur:'0:03'},
+      {id:'s2-gifts', word:'GRAPHIC GIFTS', art:'gift', label:'Gifts', dur:'0:06'},
+    ]},
+  { n:3, time:'20–23s', title:'The close-up',
+    text:`Close-up of the creator. The FACE shows a single TEAR, representing hard work and dedication. He speaks the word SUPPORT — the key theme of the campaign.`,
+    links:[
+      {id:'s3-tear', word:'TEAR', art:'cry', label:'Tear', dur:'0:02'},
+      {id:'s3-support', word:'SUPPORT', art:'music', label:'Support', dur:'0:03'},
+    ]},
+  { n:4, time:'23–26s', title:'The end card',
+    text:`Back to the full STUDIO. The CTA headline appears at the bottom: "Your craft. Our platform." Then JOIN NOW! flashes below. Sound intensifies, then fades as the spot ends.`,
+    links:[
+      {id:'s4-studio', word:'STUDIO', art:'studio', label:'Studio', dur:'0:24'},
+      {id:'s4-cta', word:'JOIN NOW!', art:'cta', label:'End card', dur:'0:26'},
+    ]},
+];
+/* flat index id -> link, for the example popover */
+const LINK_INDEX = {};
+SCENES.forEach(s=>s.links.forEach(l=>{ LINK_INDEX[l.id]=Object.assign({scene:s.n,time:s.time},l); }));
+
+function pushHistory(){
+  state.history = state.history.slice(0, state.hist+1);
+  state.history.push(JSON.parse(JSON.stringify(state.currentBrief)));
+  state.hist = state.history.length-1;
+  updateHistButtons();
+}
+function undo(){ if(state.hist>0){ state.hist--; state.currentBrief=JSON.parse(JSON.stringify(state.history[state.hist])); renderContent(); updateHistButtons(); toast('Reverted to previous version'); } }
+function redo(){ if(state.hist<state.history.length-1){ state.hist++; state.currentBrief=JSON.parse(JSON.stringify(state.history[state.hist])); renderContent(); updateHistButtons(); } }
+function updateHistButtons(){
+  document.getElementById('undoBtn').disabled = state.hist<=0;
+  document.getElementById('redoBtn').disabled = state.hist>=state.history.length-1;
+}
+
+/* ============================================================
+   Content rendering (Brief / Screenplay / Storyboard)
+============================================================ */
+function renderContent(){
+  const wc=document.getElementById('wcontent');
+  if(!state.currentBrief){ renderEmpty(); return; }
+  const b=state.currentBrief;
+  if(state.tab==='brief') wc.innerHTML = briefHTML(b);
+  else if(state.tab==='screenplay') wc.innerHTML = screenplayHTML(b);
+  else wc.innerHTML = storyboardHTML(b);
+  wc.scrollTop=0;
+}
+
+function briefHTML(b){
+  return `<div class="gen">
+    <h3 class="bt">Project Title: "${b.title}"</h3>
+    <p style="font-size:12px;color:var(--muted);margin-top:-6px">${b.opener} ${b.priorityNote}</p>
+    <p><span class="sec">Objective:</span> To captivate and inspire creators by highlighting the supportive, integrated features of our platform — emphasizing the interplay between passion and tech.</p>
+    <p class="sec">Target Audience:</p>
+    <ul><li>Artists, musicians and creators aged 18–35.</li><li>People looking for a platform that understands their passion and need for interconnected tools.</li></ul>
+    <p><span class="sec">Key Message:</span> Our platform is where your passion meets cutting-edge technology. With us you get the support, connectivity and features that elevate your craft.</p>
+    <p class="sec">Key Elements to Incorporate:</p>
+    <ol>
+      <li><b>Real footage & background:</b> authentic, relatable — the late-night creative hustle of a studio.</li>
+      <li><b>Devices:</b> highlight the iPhone & laptop without naming brands; emphasize seamless connectivity.</li>
+      <li><b>Dual streaming & music:</b> show simultaneous streaming and integrated music.</li>
+      <li><b>Human touch:</b> the reaching hand and a single tear convey emotion and dedication.</li>
+      <li><b>Visual graphics & text:</b> sleek, modern connection lines, graphic gifts and creative text.</li>
+    </ol>
+    <p class="sec">Mood & Tone:</p>
+    <ul><li><b>Mood:</b> Inspiring, passionate, authentic.</li><li><b>Tone:</b> Uplifting, motivational, slightly melancholic.</li></ul>
+    <p><b>Duration:</b> 26 seconds, broken into four scenes.</p>
+    <p><span class="sec">Call to Action:</span> <span class="cta">JOIN NOW!</span> — prominent, urging viewers to take the next step.</p>
+    <p class="sec">Tags powering this brief (${b.tagsUsed.length}):</p>
+    <div class="taglist">${b.tagsUsed.map(t=>`<span class="tag" style="cursor:default"><span style="padding-right:6px">${t}</span></span>`).join('')}</div>
+  </div>`;
+}
+
+/* wrap each linked element-word in the scene text. interactive=true makes it
+   a two-way link (word <-> example clip); false renders it as a plain highlight. */
+function sceneBody(scene, interactive){
+  let html = scene.text;
+  scene.links.forEach(l=>{
+    const attr = interactive ? ` class="kw lk" data-link="${l.id}" onclick="linkClick('${l.id}',event)"` : ' class="kw"';
+    html = html.replace(l.word, `<span${attr}>${l.word}</span>`);
+  });
+  return html;
+}
+function linkThumb(l){
+  return `<div class="thumb" data-link="${l.id}" style="background:${stillCSS(l.art)}" onclick="linkClick('${l.id}',event)" title="Example: ${l.label}">
+    <span class="thumb-dur">${l.dur}</span><span class="tt">${l.label}</span></div>`;
+}
+function screenplayHTML(b){
+  return `<div class="gen">
+    <div class="sp-hint">Each thumbnail is an example pulled from past creatives. Tap a thumbnail — or a <span class="kw" style="cursor:default">highlighted element</span> — to link them.</div>
+    ${b.scenes.map(s=>`
+    <div class="scene">
+      <div class="sh">SCENE ${s.n} · ${s.title}</div>
+      <div class="tc">[${s.time}]</div>
+      <p>${sceneBody(s,true)}</p>
+      <div class="thumbs">${s.links.map(linkThumb).join('')}</div>
+    </div>`).join('')}</div>`;
+}
+
+/* ---- two-way link: element-word <-> example clip ---- */
+function clearLinks(){ document.querySelectorAll('[data-link].active').forEach(e=>e.classList.remove('active')); }
+function hidePeek(){ const p=document.getElementById('peek'); if(p) p.style.display='none'; }
+function linkClick(id, ev){
+  if(ev) ev.stopPropagation();
+  const already = document.querySelector('[data-link="'+id+'"].active');
+  clearLinks();
+  if(already){ hidePeek(); return; }                 // tap again to dismiss
+  document.querySelectorAll('[data-link="'+id+'"]').forEach(e=>e.classList.add('active'));
+  // the example always hovers over the element-WORD in the script,
+  // whether the thumbnail or the word itself was clicked.
+  const word = document.querySelector('.lk[data-link="'+id+'"]') || document.querySelector('.thumb[data-link="'+id+'"]');
+  if(word) word.scrollIntoView({block:'center'});     // bring the word into view first
+  showPeek(id, word);
+}
+function showPeek(id, anchor){
+  const l = LINK_INDEX[id]; if(!l||!anchor) return;
+  const p = document.getElementById('peek');
+  p.innerHTML = `
+    <div class="peek-arrow"></div>
+    <div class="peek-x" onclick="event.stopPropagation();hidePeek();clearLinks()">×</div>
+    <div class="peek-img" style="background:${stillCSS(l.art)}"><span class="peek-dur">▶ ${l.dur}</span></div>
+    <div class="peek-meta">
+      <div class="peek-tag">${l.label}</div>
+      <div class="peek-sub">Example from a previous creative · element “<b>${l.word}</b>” · Scene ${l.scene}</div>
+    </div>`;
+  p.style.display='block';
+  const r = anchor.getBoundingClientRect();
+  const pw = p.offsetWidth || 244, ph = p.offsetHeight || 330;
+  const cx = r.left + r.width/2;                       // horizontal centre of the word
+  const left = Math.max(12, Math.min(cx - pw/2, window.innerWidth - pw - 12));
+  let top = r.top - ph - 12, below = false;            // prefer hovering ABOVE the word
+  if(top < 12){ top = r.bottom + 12; below = true; }   // otherwise just below it
+  p.style.left = left+'px'; p.style.top = top+'px';
+  p.classList.toggle('below', below);
+  const arrow = p.querySelector('.peek-arrow');         // point the arrow at the word
+  if(arrow) arrow.style.left = Math.max(16, Math.min(cx - left, pw - 16)) + 'px';
+}
+function storyboardHTML(b){
+  const stills=['night','desk','cry','cta'];
+  return `<div class="gen sb">${b.scenes.map((s,i)=>`
+    <div class="sb-row">
+      <div class="scene"><div class="sh">SCENE ${s.n} · ${s.title}</div><div class="tc">[${s.time}]</div><p>${sceneBody(s,false)}</p></div>
+      <div class="still" style="background:${stillCSS(stills[i])}" onclick="openPreview()">
+        <span class="badge">Scene ${s.n} · ${s.time}</span>
+        <span class="play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+        <span class="cap">${s.title}</span>
+      </div>
+    </div>`).join('')}</div>`;
+}
+
+/* ============================================================
+   Preview (read-only presentation view)
+============================================================ */
+function openPreview(){
+  if(!state.currentBrief){ toast('Generate a brief first'); return; }
+  go('preview');
+  renderPreview();
+}
+function renderPreview(){
+  const b=state.currentBrief; if(!b) return;
+  const c=document.getElementById('pvContent');
+  if(state.tab==='brief') c.innerHTML=briefHTML(b);
+  else if(state.tab==='screenplay') c.innerHTML=screenplayHTML(b);
+  else c.innerHTML=storyboardHTML(b);
+  document.querySelectorAll('#pvTabs .tab').forEach(x=>x.classList.toggle('on', x.dataset.tab===state.tab));
+  c.scrollTop=0;
+}
+
+/* ============================================================
+   Modal + toast helpers
+============================================================ */
+function openModal(id){ document.getElementById(id).classList.add('show'); }
+function closeModal(id){ document.getElementById(id).classList.remove('show'); }
+document.querySelectorAll('.scrim').forEach(s=>s.addEventListener('click',e=>{ if(e.target===s) closeModal(s.id); }));
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ document.querySelectorAll('.scrim.show').forEach(s=>closeModal(s.id)); hidePeek(); clearLinks(); } });
+/* dismiss the example popover when clicking away from a link or the popover */
+document.addEventListener('click', e=>{
+  const p=document.getElementById('peek');
+  if(p && p.style.display==='block' && !p.contains(e.target) && !e.target.closest('[data-link]')){ hidePeek(); clearLinks(); }
+});
+
+let toastTimer=null;
+function toast(msg){
+  document.getElementById('toastMsg').textContent=msg;
+  const t=document.getElementById('toast'); t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+/* ============================================================
+   Boot
+============================================================ */
+renderGrid();
+newBrief(true);   // land on Create (new brief editor) by default
+openModal('scrimOnboard');
+</script>
+</body>
+</html>
