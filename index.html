@@ -1014,9 +1014,11 @@ function linkClick(id, ev){
   clearLinks();
   if(already){ hidePeek(); return; }                 // tap again to dismiss
   document.querySelectorAll('[data-link="'+id+'"]').forEach(e=>e.classList.add('active'));
-  // the example always hovers over the element-WORD in the script,
-  // whether the thumbnail or the word itself was clicked.
-  const word = document.querySelector('.lk[data-link="'+id+'"]') || document.querySelector('.thumb[data-link="'+id+'"]');
+  // the example always hovers over the element-WORD in the script, whether the
+  // thumbnail or the word itself was clicked. Scope to the VISIBLE view — the
+  // hidden editor keeps a copy whose rect is (0,0) and would park the popover top-left.
+  const root = document.getElementById(state.view==='preview' ? 'pvContent' : 'wcontent') || document;
+  const word = root.querySelector('.lk[data-link="'+id+'"]') || root.querySelector('.thumb[data-link="'+id+'"]');
   if(word) word.scrollIntoView({block:'center'});     // bring the word into view first
   showPeek(id, word);
 }
